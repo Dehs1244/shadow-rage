@@ -1,3 +1,5 @@
+export type Vec3 = [number, number, number];
+
 export interface Vec3Like {
   x: number;
   y: number;
@@ -116,4 +118,15 @@ export class Vector3 {
   toString(): string {
     return `Vector3(${this.x.toFixed(3)}, ${this.y.toFixed(3)}, ${this.z.toFixed(3)})`;
   }
+}
+
+export function unsafeToVec(v: unknown): Vector3 {
+  if (v instanceof Vector3) 
+    return v.clone();
+  
+  return new Vector3(v as Vec3Like);
+}
+
+export function isVec3(v: unknown): v is Vec3 {
+  return Array.isArray(v) && v.length === 3 && v.every((n) => Number.isFinite(n));
 }

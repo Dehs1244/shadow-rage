@@ -1,5 +1,7 @@
 import type { ColshapeShape } from './geometry';
 
+import { Vec3 } from './vector3';
+
 export type EntityType =
   | 'player'
   | 'vehicle'
@@ -11,8 +13,6 @@ export type EntityType =
   | 'colshape'
   | 'ped'
   | 'dummy';
-
-export type Vec3 = [number, number, number];
 
 export interface EntitySnapshot {
   type: EntityType;
@@ -41,7 +41,8 @@ export type C2S =
   | { t: 'remote'; name: string; args: unknown[] }
   | { t: 'proc'; id: number; name: string; args: unknown[] }
   | { t: 'cprocResult'; id: number; ok: boolean; value?: unknown; error?: string }
-  | { t: 'sync'; pos: Vec3; heading: number; vehPos?: Vec3; vehHeading?: number }
+  /** `vel` / `vehVel`: velocity in m/s measured by the client (RAGE syncs it from the driver/ped owner). */
+  | { t: 'sync'; pos: Vec3; heading: number; vel?: Vec3; vehPos?: Vec3; vehHeading?: number; vehVel?: Vec3 }
   | { t: 'chat'; text: string }
   | { t: 'command'; text: string }
   | { t: 'enterVehicle'; id: number; seat: number }
