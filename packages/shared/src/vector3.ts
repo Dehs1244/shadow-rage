@@ -6,6 +6,10 @@ export interface Vec3Like {
   z: number;
 }
 
+export function vec3LiketoV3(v: Vec3Like | undefined): Vec3 {
+  return new Vector3(v ?? { x: 0, y: 0, z: 0 }).toArray();
+}
+
 export function distSq(a: Vec3Like, b: Vec3Like): number {
   const dx = a.x - b.x;
   const dy = a.y - b.y;
@@ -111,7 +115,7 @@ export class Vector3 {
     return !!v && this.x === v.x && this.y === v.y && this.z === v.z;
   }
 
-  toArray(): [number, number, number] {
+  toArray(): Vec3 {
     return [this.x, this.y, this.z];
   }
 
