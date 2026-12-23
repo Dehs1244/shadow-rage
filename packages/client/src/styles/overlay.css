@@ -1,0 +1,40 @@
+#overlay {
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 8, 12, 0.75);
+}
+
+#overlay.visible {
+  display: flex;
+}
+
+.overlay-box {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 24px 28px;
+  max-width: 420px;
+  text-align: center;
+}
+
+.overlay-box h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.overlay-box p {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.overlay-box button {
+  background: var(--accent);
+  color: #fff;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+

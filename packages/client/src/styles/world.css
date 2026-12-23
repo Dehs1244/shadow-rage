@@ -1,0 +1,38 @@
+.world-label {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-shadow: 0 0 3px #000, 0 0 2px #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.world-label.player {
+  font-size: 13px;
+}
+
+.world-label.dead {
+  color: var(--bad);
+  text-decoration: line-through;
+}
+
+.world-label.vehicle,
+.world-label.object,
+.world-label.ped {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.world-label.text-label {
+  font-size: 14px;
+}
+
+
+.world-thumb {
+  width: auto;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+
