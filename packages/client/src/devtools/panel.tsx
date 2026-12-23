@@ -1,3 +1,4 @@
+import './devtools.css';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Runtime } from '../mp/runtime';
