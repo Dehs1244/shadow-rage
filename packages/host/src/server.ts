@@ -175,6 +175,9 @@ export async function startHost(opts: HostOptions): Promise<void> {
     logLevel: 'warn',
     clearScreen: false,
     server: { middlewareMode: true, hmr: { server } },
+    esbuild: { 
+      jsx: 'automatic' 
+    },
   });
 
   const wss = new WebSocketServer({ noServer: true });
