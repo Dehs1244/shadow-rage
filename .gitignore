@@ -5,3 +5,6 @@ dist/
 
 # Local map images
 assets/
+
+# Use pnpm gen:natives.
+packages/client/src/mp/native-db.json
