@@ -305,7 +305,7 @@ export class BrowserManager {
     const b = new Browser(this, ++this.seq, url);
     this.items.set(b.id, b);
     this.rt.devlog.event('local', 'browserCreated', [b.id, url]);
-    this.rt.events.dispatch('browserCreated', [b]);
+    this.rt.events._dispatch('browserCreated', [b]);
     this.setCursor(this.rt.cursorVisible);
     return b;
   }
@@ -397,13 +397,13 @@ export class BrowserManager {
       const res = await fetch(src, { cache: 'no-store' });
       if (!res.ok) {
         this.rt.devlog.issue('error', `Browser #${b.id} failed to load ${url} (HTTP ${res.status})`);
-        this.rt.events.dispatch('browserLoadingFailed', [b]);
+        this.rt.events._dispatch('browserLoadingFailed', [b]);
         return;
       }
 
     } catch (e) {
       this.rt.devlog.issue('error', `Browser #${b.id} failed to load ${url}: ${String(e)}`);
-      this.rt.events.dispatch('browserLoadingFailed', [b]);
+      this.rt.events._dispatch('browserLoadingFailed', [b]);
       return;
     }
     if (!b.destroyed) 
@@ -429,7 +429,7 @@ export class BrowserManager {
     if (!b || b.domReady) return;
     b.domReady = true;
     this.rt.devlog.event('local', 'browserDomReady', [id, b.url]);
-    this.rt.events.dispatch('browserDomReady', [b]);
+    this.rt.events._dispatch('browserDomReady', [b]);
     b.flushPending();
   }
 
@@ -447,7 +447,7 @@ export class BrowserManager {
 
     const cloned = cloneForCef(args);
     this.rt.devlog.event('CEF -> C', name, cloned);
-    const n = this.rt.events.dispatch(String(name), cloned);
+    const n = this.rt.events._dispatch(String(name), cloned);
     if (n === 0) 
       this.rt.devlog.issue('warn', `CEF triggered "${name}" but no client handler is registered`);
   }
