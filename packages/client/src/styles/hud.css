@@ -1,0 +1,77 @@
+.minimap {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  border-radius: 0%;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.349), 0 4px 18px rgba(0, 0, 0, 0.24);
+}
+
+.notifications {
+  position: absolute;
+  left: 18px;
+  bottom: 232px;
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.notification {
+  background: rgba(1, 1, 2, 0.88);
+  border-left: 3px solid var(--accent);
+  padding: 8px 10px;
+  border-radius: 3px;
+  font-size: 13px;
+  color: #ffffff;
+  transition: opacity 0.5s;
+}
+
+.notification.fade {
+  opacity: 0;
+}
+
+.chat {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  width: min(560px, 60%);
+  pointer-events: none;
+}
+
+.chat-lines {
+  max-height: 240px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  text-shadow: 0 0 3px #000, 0 0 2px #000;
+}
+
+.chat.typing .chat-lines {
+  overflow-y: auto;
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.chat-line {
+  padding: 1px 4px;
+  word-wrap: break-word;
+}
+
+.chat-input {
+  display: none;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 8px;
+  background: rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(71, 71, 71, 0.164);
+  border-radius: 1.3px;
+  color: #fff;
+  font: inherit;
+  outline: none;
+  pointer-events: auto;
+}
+
+.chat.typing .chat-input {
+  display: block;
+}
+
