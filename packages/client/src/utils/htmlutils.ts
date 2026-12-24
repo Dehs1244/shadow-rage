@@ -52,10 +52,6 @@ export function gtaToHtml(text: string): string {
   return html + closers.reverse().join('');
 }
 
-export function stripGta(text: string): string {
-  return String(text).replace(/~n~/gi, '\n').replace(/~[a-zA-Z]~/g, '');
-}
-
 const NAMED: Record<string, string> = {
   red: '#ff4d4d',
   green: '#5cd65c',

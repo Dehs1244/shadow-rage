@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import type { Browser } from '../mp/browsers';
 import type { Runtime } from '../mp/runtime';
-import { chatToHtml } from './format';
+import { chatToHtml } from '../utils/htmlutils'; 
 
 const MAX_LINES = 100;
 
@@ -114,11 +114,11 @@ export class Chat {
     if (text.startsWith('/')) {
       const cmd = text.slice(1);
       this.rt.devlog.event('C -> S', `command /${cmd}`, []);
-      this.rt.events.dispatch('playerCommand', [cmd]);
+      this.rt.events._dispatch('playerCommand', [cmd]);
       this.rt.net.send({ t: 'command', text: cmd });
     } else {
       this.rt.devlog.event('C -> S', 'chat', [text]);
-      this.rt.events.dispatch('playerChat', [text]);
+      this.rt.events._dispatch('playerChat', [text]);
       this.rt.net.send({ t: 'chat', text });
     }
   }
