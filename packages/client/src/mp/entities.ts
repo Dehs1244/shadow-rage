@@ -1,8 +1,8 @@
 import { ENTITY_TAG, Vector3, distSq, joaatName, type EntityType, type Vec3Like } from '@shadow-rage/shared';
-import { defaultFor, entityNativeKind } from './natives';
 import type { Runtime } from './runtime';
-
 import { ShadowRageClientEmulator } from './emulator';
+
+import { defaultFor, ShadowNativeKKind } from './emulator';
 
 let handleSeq = 0x1000;
 
@@ -586,7 +586,7 @@ Object.setPrototypeOf(
       if (override)
         return override;
 
-      const kind = type ? entityNativeKind(type, key) : undefined;
+      const kind = type ? ShadowNativeKKind.entity(type, key) : undefined;
 
       if (kind === undefined)
         return undefined;
