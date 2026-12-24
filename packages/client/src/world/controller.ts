@@ -6,6 +6,15 @@ const K = { W: 87, A: 65, S: 83, D: 68, SHIFT: 16, SPACE: 32, C: 67 };
 const DEG = Math.PI / 180;
 const SYNC_INTERVAL = 0.1;
 
+// Dehs: [TODO] to math.ts file.
+function frameVelocity(from: Vector3, to: Vector3, dt: number): [number, number, number] {
+  if (dt <= 0) 
+    return [0, 0, 0];
+  const v: [number, number, number] = 
+    [(to.x - from.x) / dt, (to.y - from.y) / dt, (to.z - from.z) / dt];
+  return Math.hypot(v[0], v[1], v[2]) > 150 ? [0, 0, 0] : v.map((n) => Math.round(n * 1000) / 1000) as [number, number, number];
+}
+
 export class Controller {
   yaw = 0;
   pitch = 0.3;
@@ -99,6 +108,9 @@ export class Controller {
     const veh = lp.vehicle;
     const seat = lp.clientSeat;
 
+    const lpBefore = lp._pos.clone();
+    const vehBefore = veh ? veh._pos.clone() : null;
+
     if (veh && seat === -1) {
       const throttle = key(K.W) - key(K.S);
       const steer = key(K.A) - key(K.D);
@@ -175,6 +187,9 @@ export class Controller {
       lp.props.speed = len > 0 ? speed : 0;
     }
 
+    lp.props.velocity = frameVelocity(lpBefore, lp._pos, dt);
+    if (veh && vehBefore && seat === -1) veh.props.velocity = frameVelocity(vehBefore, veh._pos, dt);
+
     const target = this.rt.scene.viewPosition(lp) ?? lp._pos;
     const tz = target.z + 0.6;
     const d = this.dist + (veh ? 3 : 0);
@@ -195,7 +210,10 @@ export class Controller {
         t: 'sync',
         pos: lp._pos.toArray(),
         heading: lp._heading,
-        ...(veh && seat === -1 ? { vehPos: veh._pos.toArray(), vehHeading: veh._heading } : {}),
+        vel: lp.props.velocity as [number, number, number],
+        ...(veh && seat === -1
+          ? { vehPos: veh._pos.toArray(), vehHeading: veh._heading, vehVel: veh.props.velocity as [number, number, number] }
+          : {}),
       });
     }
   }
