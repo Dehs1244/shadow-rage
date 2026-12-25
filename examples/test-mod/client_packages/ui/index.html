@@ -1,0 +1,195 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: transparent;
+        color: #ffffff;
+        user-select: none;
+      }
+
+      .money {
+        position: fixed;
+        top: 16px;
+        right: 20px;
+        font-size: 26px;
+        font-weight: 700;
+        color: #00ff2a;
+        text-shadow: 0 0 4px #000;
+      }
+
+      .panel {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 520px;
+        background: rgba(16, 20, 26, 0.94);
+        border: 1px solid #2c3640;
+        border-radius: 10px;
+        padding: 18px 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      }
+
+      .panel.open {
+        display: block;
+      }
+
+      .panel h2 {
+        margin: 0 0 12px;
+        font-size: 18px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      
+      h3 {
+        margin: 0 0 6px;
+        color: #8fa0b0;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #1c232b;
+        border-radius: 5px;
+        margin-bottom: 5px;
+      }
+      button {
+        background: #3a05f8;
+        color: #fff;
+        border: 0;
+        padding: 4px 10px;
+        cursor: pointer;
+        font: inherit;
+      }
+      
+      button:disabled {
+        background: #3a4450;
+        cursor: default;
+      }
+      
+      .close {
+        background: #2e3133;
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 8px 16px;
+        border-radius: 6px;
+        display: none;
+      }
+      
+      .toast.ok {
+        background: rgb(14, 160, 68);
+        display: block;
+      }
+      .toast.err {
+        background: #fd0606;
+        display: block;
+      }
+      .muted {
+        color: #42474d;
+      }
+
+    </style>
+  </head>
+  <body>
+    <div class="money" id="money">$0</div>
+
+    <div class="panel" id="panel">
+      <h2>Inventory &amp; shop <button class="close" id="close">Close</button></h2>
+      <div class="cols">
+        <div>
+          <h3>Inventory</h3>
+          <div id="inventory"><div class="muted">Empty</div></div>
+        </div>
+        <div>
+          <h3>Shop</h3>
+          <div id="shop"></div>
+          <div class="muted" id="shopHint"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      let inShop = false;
+      let shopItems = [];
+
+      const $ = (id) => document.getElementById(id);
+
+      function renderShop() {
+        $('shop').innerHTML = '';
+        $('shopHint').textContent = inShop ? '' : 'Stand in the shop circle to buy.';
+
+        for (const item of shopItems) {
+          const row = document.createElement('div');
+
+          row.className = 'row';
+          row.innerHTML = `<span>${item.name} <span class="muted">$${item.price}</span></span>`;
+
+          const btn = document.createElement('button');
+          btn.textContent = 'Buy';
+          btn.disabled = !inShop;
+          btn.onclick = () => mp.trigger('ui:buy', item.id);
+          
+          row.appendChild(btn);
+          $('shop').appendChild(row);
+        }
+      }
+
+      function renderInventory(items) {
+        $('inventory').innerHTML = items.length
+          ? items.map((i) => `<div class="row">${i.name}</div>`).join('')
+          : '<div class="muted">Empty</div>';
+      }
+
+      mp.events.add('ui:money', (value) => {
+        $('money').textContent = `$${value}`;
+      });
+
+      mp.events.add('ui:toggle', (open, isInShop) => {
+        inShop = isInShop;
+        $('panel').classList.toggle('open', open);
+        renderShop();
+      });
+
+      mp.events.add('ui:data', (json) => {
+        const data = JSON.parse(json);
+        if (data.inventory) renderInventory(data.inventory);
+        if (data.shop) {
+          shopItems = data.shop;
+          renderShop();
+        }
+      });
+
+      let toastTimer;
+      mp.events.add('ui:toast', (ok, message) => {
+        const t = $('toast');
+        t.className = `toast ${ok ? 'ok' : 'err'}`;
+        t.textContent = message;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (t.className = 'toast'), 2500);
+      });
+
+      $('close').onclick = () => mp.trigger('ui:close');
+    </script>
+  </body>
+</html>

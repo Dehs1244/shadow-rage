@@ -1,0 +1,7 @@
+{
+  "name": "Shadow Rage Hello World Mod",
+  "gamemode": "freeroam",
+  "maxplayers": 100,
+  "port": 22005,
+  "stream-distance": 500
+}

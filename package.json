@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx packages/host/src/main.ts",
-    "typecheck": "tsc -p packages/shared && tsc -p packages/host && tsc -p packages/client"
+    "typecheck": "tsc -p packages/shared && tsc -p packages/host && tsc -p packages/client && tsc -p scripts"
   },
   "devDependencies": {
     "@ragempcommunity/types-client": "2.1.8",
