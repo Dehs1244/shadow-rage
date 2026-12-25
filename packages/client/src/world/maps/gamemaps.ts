@@ -1,7 +1,15 @@
 import type { Group } from 'three';
 import type { Vec3 } from '@shadow-rage/shared';
 
+export interface MinimapData {
+    image: HTMLImageElement;
+    x0: number;
+    y0: number;
+    metresPerPixel: number;
+}
+
 export interface GameMap {
+    readonly minimap?: MinimapData;
     readonly group: Group;
     readonly chunks?: { loaded: number; pending: number; total: number };
 

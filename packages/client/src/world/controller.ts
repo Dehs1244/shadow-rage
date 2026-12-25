@@ -133,8 +133,8 @@ export class Controller {
       
       let vz = veh._pos.z;
 
-      if (this.rt.scene.currentMap) {
-        const target = this.rt.scene.groundZ(vx, vy, vz) + 0.5;
+      if (this.rt.scene.maps.currentMap) {
+        const target = this.rt.scene.maps.groundZ(vx, vy, vz) + 0.5;
         if (Math.abs(vz - target) < 15) vz += (target - vz) * Math.min(1, dt * 8);
       }
 
@@ -173,19 +173,16 @@ export class Controller {
         this.manualZUntil = performance.now() + 2000;
       }
       else if (performance.now() > this.manualZUntil) {
-        const { currentMap, terrain } = this.rt.scene;
-        const street = currentMap !== terrain ? currentMap?.ground(nx, ny, z) : undefined;
-        
+        const { surface, fallback } = this.rt.scene.maps.sampleGround(nx, ny, z);
         const nearby = this.nearbyGroundZ(nx, ny, 12);
-        const base = terrain ? terrain.surfaceAt(nx, ny) + 1 : null;
         let ground: number | null = null;
 
-        if (street !== undefined && Math.abs(z - street - 1) < 15) 
-          ground = street + 1;
-        else if (nearby !== null && (len > 0 || base !== null)) 
+        if (surface !== undefined && Math.abs(z - surface - 1) < 15) 
+          ground = surface + 1;
+        else if (nearby !== null && (len > 0 || fallback !== undefined)) 
           ground = nearby;
-        else if (base !== null && Math.abs(z - base) < 15) 
-          ground = base;
+        else if (fallback !== undefined && Math.abs(z - fallback - 1) < 15) 
+          ground = fallback + 1;
         else if (len > 0) ground = this.nearbyGroundZ(nx, ny, 25);
         if (ground !== null) z += (ground - z) * Math.min(1, dt * 8);
       }

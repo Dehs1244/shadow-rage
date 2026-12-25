@@ -65,7 +65,7 @@ export function createGame(rt: Runtime): any {
     ({ x: rt.scene.width, y: rt.scene.height });
 
   const groundZ = (x?: number, y?: number, z?: number) =>
-    rt.scene.groundZ(x, y, z);
+    rt.scene.maps.groundZ(x, y, z);
 
   const minimapComponent = { 
     alignX: 'L', 

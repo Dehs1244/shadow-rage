@@ -9,8 +9,7 @@
     "map:build": "tsx scripts/map-build.ts",
     "map:calibrate": "tsx scripts/map-calibrate.ts",
     "map:test": "node --test scripts/maps/build.test.mjs",
-    "map:city": "node scripts/city-build.mjs",
-    "map:downtown": "node scripts/city-build.mjs --layer downtown",
+    "map:gtav": "node scripts/city-build.mjs",
     "dev": "tsx packages/host/src/main.ts",
     "typecheck": "tsc -p packages/shared && tsc -p packages/host && tsc -p packages/client && tsc -p scripts"
   },

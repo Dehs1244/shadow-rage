@@ -1,11 +1,12 @@
 import { Vector3 } from '@shadow-rage/shared';
 import { useState } from 'react';
-import { useRuntime } from '../context';
+import { useRefresh, useRuntime } from '../context';
 import { convertToNumber } from '../../core/parser';
 
 export function ToolsTab() {
   return (
     <>
+      <WorldMap />
       <FireEvent />
       <LocalPlayer />
       <ModelPreviews />
@@ -19,6 +20,65 @@ export function ToolsTab() {
       </div> 
       */}
     </>
+  );
+}
+
+function WorldMap() {
+  useRefresh();
+  const { scene, local } = useRuntime();
+  const { maps } = scene;
+  const { available, active, loading, error } = maps;
+  const disabled = loading || !local || !!local.vehicle;
+  const chunks = maps.currentMap?.chunks;
+
+  if (!available.length) {
+    return <div className="dt-note">{error || 'Optional 3D map.'}</div>;
+  }
+
+  return (
+    <div className="dt-form">
+      <div className="dt-section">World map</div>
+      <div className="dt-inline" style={{ flexWrap: 'wrap' }}>
+        <button className="dt-btn" disabled={!active || loading} onClick={() => void maps.switchAsync('default')}>Default</button>
+        {available.map(map => (
+          <button key={map.id} className="dt-btn" disabled={disabled || active?.definition.id === map.id}
+            onClick={() => void maps.switchAsync(map.id)}>
+            {map.title}
+          </button>
+        ))}
+      </div>
+
+      <div className="dt-note" role="status">
+        {loading ? 'Loading map...' : active?.definition.title ?? 'Default map'}
+        {!loading && chunks && ` | ${chunks.loaded} / ${chunks.total} chunks loaded | ${chunks.pending} pending`}
+      </div>
+
+      {available.map(map => {
+        const destinations = Object.entries(map.destinations ?? {});
+        if (!destinations.length) 
+          return null;
+
+        return (
+          <div key={map.id}>
+            <div className="dt-section">Visit in {map.title}</div>
+            <div className="dt-inline" style={{ flexWrap: 'wrap' }}>
+              {destinations.map(([name, pos]) => (
+                <button key={name} className="dt-btn" disabled={disabled}
+                  onClick={() => void maps.switchAsync(map.id, new Vector3(...pos))}>
+                  {name}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      {active && <button className="dt-btn" disabled={disabled} onClick={() => maps.leave(true)}>
+        Return to default map
+      </button>}
+      
+      <div className="dt-note">{error || (local?.vehicle ? 'Exit the vehicle to visit a location.' :
+        'Switch maps in place. ' + (active?.definition.note ?? ''))}</div>
+    </div>
   );
 }
 

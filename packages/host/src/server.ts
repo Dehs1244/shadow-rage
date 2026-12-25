@@ -135,11 +135,16 @@ export async function startHost(opts: HostOptions): Promise<void> {
     if (req.url?.startsWith('/__shadowrage/map/')) {
       const name = req.url.slice('/__shadowrage/map/'.length).split(/[?#]/)[0];
       const file = path.join(MAP_DIR, name);
-      if (!(name in MAP_FILES) || !fs.existsSync(file)) {
-        res.writeHead(404, { 'content-type': 'text/plain' }).end('no map built (pnpm map:build)');
+      //Dehs: [TODO] refactor that.
+      const resource = /^city\/[a-f0-9-]{36}\/[a-z][a-z0-9_-]*(?:_-?\d+_-?\d+\.bin|\.webp)$/.test(name);
+      const type = name === 'city/manifest.json' ? 'application/json'
+        : resource ? (name.endsWith('.webp') ? 'image/webp' : 'application/octet-stream')
+        : Object.hasOwn(MAP_FILES, name) ? MAP_FILES[name] : undefined;
+      if (!type || !fs.existsSync(file)) {
+        res.writeHead(404, { 'content-type': 'text/plain' }).end('Map asset not found');
         return;
       }
-      res.writeHead(200, { 'content-type': MAP_FILES[name], 'cache-control': 'no-cache' });
+      res.writeHead(200, { 'content-type': type, 'cache-control': resource ? 'private, max-age=31536000, immutable' : 'no-cache' });
       fs.createReadStream(file).pipe(res);
       return;
     }

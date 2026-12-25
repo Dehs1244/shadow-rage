@@ -48,15 +48,13 @@ export class Minimap {
     ctx.fillStyle = 'rgba(20, 28, 24, 0.82)';
     ctx.fillRect(0, 0, SIZE, SIZE);
 
-    const terrain = this.rt.scene.terrain;
-
-    if (terrain?.mapImage) {
-      const t = terrain.meta.texture;
+    const t = this.rt.scene.maps.minimap;
+    if (t) {
       const sx = (px - RANGE - t.x0) / t.metresPerPixel;
       const sy = (t.y0 - (py + RANGE)) / t.metresPerPixel;
       const sw = (2 * RANGE) / t.metresPerPixel;
       ctx.globalAlpha = 0.9;
-      ctx.drawImage(terrain.mapImage, sx, sy, sw, sw, 0, 0, SIZE, SIZE);
+      ctx.drawImage(t.image, sx, sy, sw, sw, 0, 0, SIZE, SIZE);
       ctx.globalAlpha = 1;
     } else this.drawGrid(px, py, toScreen);
 

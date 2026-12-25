@@ -4,9 +4,7 @@ import type { DebugColshape } from '@shadow-rage/shared';
 import { ClientEntity, ClientPlayer, ClientVehicle } from '../mp/entities';
 import type { Runtime } from '../mp/runtime';
 import { rgbCss, vehicleColor } from './colors';
-import type { GameMap } from './maps/gamemaps';
 import { MapManager } from './maps/mapmanager';
-import type { Terrain } from './terrain';
 import { Thumbnails, loadThumbSettings } from './thumbnails';
 
 interface View {
@@ -30,15 +28,8 @@ export class Scene {
 
   private _labels: CSS2DRenderer;
   private _views = new Map<ClientEntity, View>();
-  private _grid: THREE.GridHelper;
-  private _ground: THREE.Mesh;
 
   readonly maps = new MapManager(this.scene, () => this.rt.local);
-  terrain: Terrain | null = null;
-
-  get currentMap(): GameMap | null {
-    return this.maps.active?.map ?? this.terrain;
-  }
 
   private _debugGroup = new THREE.Group();
   private _debugShapes: Array<{ shape: DebugColshape; obj: THREE.Object3D; infinite: boolean }> = [];
@@ -76,55 +67,11 @@ export class Scene {
 
     this.scene.add(this._hemi, this._sun, this._sun.target);
 
-    this._ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(6000, 6000),
-      new THREE.MeshLambertMaterial({ color: 0x4a5244 }),
-    );
-
-    this._grid = new THREE.GridHelper(400, 80, 0x8a9480, 0x6a7362);
-    this._grid.rotation.x = Math.PI / 2;
-
-    this.scene.add(this._ground, this._grid, this._debugGroup);
+    this.scene.add(this._debugGroup);
 
     this.setTimeOfDay(12);
     new ResizeObserver(() => this.resize()).observe(canvas);
     this.resize();
-  }
-
-  setTerrain(terrain: Terrain): void {
-    this.terrain?.group.removeFromParent();
-    this.terrain = terrain;
-    this.scene.add(terrain.group);
-    this._syncMapVisibility();
-  }
-
-  private _syncMapVisibility() {
-    const active = this.maps.active?.map;
-    const showBase = !active || active.chunks?.loaded === 0;
-    if (active) 
-      active.group.visible = !showBase;
-    if (this.terrain) 
-      this.terrain.group.visible = showBase;
-
-    this._ground.visible = this._grid.visible = showBase && !this.terrain;
-  }
-
-  groundZ(x?: number, y?: number, z?: number): number {
-    const lp = this.rt.local;
-    const px = x ?? lp?._pos.x ?? 0;
-    const py = y ?? lp?._pos.y ?? 0;
-    const surface = this.currentMap?.ground(px, py, z ?? lp?._pos.z ?? 50);
-    
-    if (surface !== undefined) 
-      return surface;
-    if (this.terrain) 
-      return this.terrain.ground(px, py);
-
-    if (!lp) 
-      return 0;
-
-    const v = lp.vehicle;
-    return v ? v._pos.z - 0.6 : lp._pos.z - 1;
   }
 
   resize(): void {
@@ -308,16 +255,12 @@ export class Scene {
     const lp = this.rt.local;
     if (lp) {
       this.maps.update(lp._pos.x, lp._pos.y);
-      this._syncMapVisibility();
-      const gz = this.currentMap ? 0 : this.groundZ();
-      this._grid.position.set(Math.round(lp._pos.x / 5) * 5, Math.round(lp._pos.y / 5) * 5, gz + 0.01);
-      this._ground.position.set(lp._pos.x, lp._pos.y, gz - 0.02);
       this._sun.position.set(lp._pos.x + 30, lp._pos.y - 40, lp._pos.z + 80);
       this._sun.target.position.set(lp._pos.x, lp._pos.y, lp._pos.z);
       const dim = lp._dimension;
       for (const d of this._debugShapes) {
         d.obj.visible = this.debugVisible && (d.shape.dimension === dim || d.shape.dimension === 4294967295);
-        if (d.infinite) d.obj.position.z = gz + 5;
+        if (d.infinite) d.obj.position.z = this.maps.referenceZ + 5;
       }
     }
 

@@ -1,5 +1,4 @@
 import { GtaVMap } from '../world/maps/gtavmap';
-import { Terrain } from '../world/terrain';
 import {
   Vector3,
   decodeArgs,
@@ -132,14 +131,8 @@ export class Runtime {
     this.controller = new Controller(this, els.scene);
 
     void this.scene.maps.registerAsync(GtaVMap.loadDefinitionAsync());
-    
-    void Terrain.load()
-      .then((t) => {
-        if (!t) return;
-        this.scene.setTerrain(t);
-        this.devlog.issue('info', `Map terrain loaded (${t.meta.cols}x${t.meta.rows} @ ${t.meta.cell} m)`);
-      })
-      .catch((e) => this.devlog.issue('warn', `Map terrain failed to load: ${String(e)}`));
+    void this.scene.maps.loadTerrainAsync()
+      .catch(error => this.devlog.issue('warn', 'Map terrain failed to load: ' + String(error)));
 
     this.mp = buildMp(this);
     (window as any).mp = this.mp;
@@ -721,7 +714,7 @@ export class Runtime {
     const relY = y / rect.height;
 
     const lp = this.local;
-    const world = lp ? new Vector3(lp._pos.x, lp._pos.y, this.scene.groundZ()) : new Vector3();
+    const world = lp ? new Vector3(lp._pos.x, lp._pos.y, this.scene.maps.groundZ()) : new Vector3();
     this.events._dispatch('click', [x, y, upOrDown, leftOrRight, relX, relY, world, 0]);
   }
 
