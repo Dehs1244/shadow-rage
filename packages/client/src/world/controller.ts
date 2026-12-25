@@ -133,9 +133,8 @@ export class Controller {
       
       let vz = veh._pos.z;
 
-      const terrain = this.rt.scene.terrain;
-      if (terrain) {
-        const target = terrain.surfaceAt(vx, vy) + 0.5;
+      if (this.rt.scene.currentMap) {
+        const target = this.rt.scene.groundZ(vx, vy, vz) + 0.5;
         if (Math.abs(vz - target) < 15) vz += (target - vz) * Math.min(1, dt * 8);
       }
 
@@ -174,11 +173,19 @@ export class Controller {
         this.manualZUntil = performance.now() + 2000;
       }
       else if (performance.now() > this.manualZUntil) {
+        const { currentMap, terrain } = this.rt.scene;
+        const street = currentMap !== terrain ? currentMap?.ground(nx, ny, z) : undefined;
+        
         const nearby = this.nearbyGroundZ(nx, ny, 12);
-        const terrain = this.rt.scene.terrain ? this.rt.scene.terrain.surfaceAt(nx, ny) + 1 : null;
+        const base = terrain ? terrain.surfaceAt(nx, ny) + 1 : null;
         let ground: number | null = null;
-        if (nearby !== null && (len > 0 || terrain !== null)) ground = nearby;
-        else if (terrain !== null && Math.abs(z - terrain) < 15) ground = terrain;
+
+        if (street !== undefined && Math.abs(z - street - 1) < 15) 
+          ground = street + 1;
+        else if (nearby !== null && (len > 0 || base !== null)) 
+          ground = nearby;
+        else if (base !== null && Math.abs(z - base) < 15) 
+          ground = base;
         else if (len > 0) ground = this.nearbyGroundZ(nx, ny, 25);
         if (ground !== null) z += (ground - z) * Math.min(1, dt * 8);
       }

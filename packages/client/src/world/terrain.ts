@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 
+import type { GameMap } from './maps/gamemaps';
 import { loadImage } from '../utils/htmlutils';
 
 const BASE = '/__shadowrage/map/';
@@ -22,7 +23,7 @@ interface TerrainMeta {
   };
 }
 
-export class Terrain {
+export class Terrain implements GameMap {
   readonly group = new THREE.Group();
   mapImage: HTMLImageElement | null = null;
 
@@ -71,6 +72,10 @@ export class Terrain {
     return (
       (hh(c0, r0) * (1 - fc) + hh(c0 + 1, r0) * fc) * (1 - fr) + (hh(c0, r0 + 1) * (1 - fc) + hh(c0 + 1, r0 + 1) * fc) * fr
     );
+  }
+
+  ground(x: number, y: number): number {
+    return this.surfaceAt(x, y);
   }
 
   surfaceAt(x: number, y: number): number {

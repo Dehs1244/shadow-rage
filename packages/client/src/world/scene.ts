@@ -4,6 +4,8 @@ import type { DebugColshape } from '@shadow-rage/shared';
 import { ClientEntity, ClientPlayer, ClientVehicle } from '../mp/entities';
 import type { Runtime } from '../mp/runtime';
 import { rgbCss, vehicleColor } from './colors';
+import type { GameMap } from './maps/gamemaps';
+import { MapManager } from './maps/mapmanager';
 import type { Terrain } from './terrain';
 import { Thumbnails, loadThumbSettings } from './thumbnails';
 
@@ -31,7 +33,12 @@ export class Scene {
   private _grid: THREE.GridHelper;
   private _ground: THREE.Mesh;
 
+  readonly maps = new MapManager(this.scene, () => this.rt.local);
   terrain: Terrain | null = null;
+
+  get currentMap(): GameMap | null {
+    return this.maps.active?.map ?? this.terrain;
+  }
 
   private _debugGroup = new THREE.Group();
   private _debugShapes: Array<{ shape: DebugColshape; obj: THREE.Object3D; infinite: boolean }> = [];
@@ -84,18 +91,35 @@ export class Scene {
     this.resize();
   }
 
-  setTerrain(t: Terrain): void {
-    this.terrain = t;
-    this.scene.add(t.group);
-    this._ground.visible = false;
-    this._grid.visible = false;
+  setTerrain(terrain: Terrain): void {
+    this.terrain?.group.removeFromParent();
+    this.terrain = terrain;
+    this.scene.add(terrain.group);
+    this._syncMapVisibility();
   }
 
-  groundZ(x?: number, y?: number): number {
-    const lp = this.rt.local;
+  private _syncMapVisibility() {
+    const active = this.maps.active?.map;
+    const showBase = !active || active.chunks?.loaded === 0;
+    if (active) 
+      active.group.visible = !showBase;
     if (this.terrain) 
-      return this.terrain.surfaceAt(x ?? lp?._pos.x ?? 0, y ?? lp?._pos.y ?? 0);
+      this.terrain.group.visible = showBase;
+
+    this._ground.visible = this._grid.visible = showBase && !this.terrain;
+  }
+
+  groundZ(x?: number, y?: number, z?: number): number {
+    const lp = this.rt.local;
+    const px = x ?? lp?._pos.x ?? 0;
+    const py = y ?? lp?._pos.y ?? 0;
+    const surface = this.currentMap?.ground(px, py, z ?? lp?._pos.z ?? 50);
     
+    if (surface !== undefined) 
+      return surface;
+    if (this.terrain) 
+      return this.terrain.ground(px, py);
+
     if (!lp) 
       return 0;
 
@@ -283,7 +307,9 @@ export class Scene {
 
     const lp = this.rt.local;
     if (lp) {
-      const gz = this.terrain ? 0 : this.groundZ();
+      this.maps.update(lp._pos.x, lp._pos.y);
+      this._syncMapVisibility();
+      const gz = this.currentMap ? 0 : this.groundZ();
       this._grid.position.set(Math.round(lp._pos.x / 5) * 5, Math.round(lp._pos.y / 5) * 5, gz + 0.01);
       this._ground.position.set(lp._pos.x, lp._pos.y, gz - 0.02);
       this._sun.position.set(lp._pos.x + 30, lp._pos.y - 40, lp._pos.z + 80);
