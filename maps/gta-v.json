@@ -1,0 +1,112 @@
+{
+  "title": "GTA V 3D",
+  "source": "../gta_v/art",
+  "origin": [
+    0,
+    -1600,
+    401.7
+  ],
+  "note": "Detailed streets in three districts. Approximate terrain elsewhere.",
+  "destinations": {
+    "Downtown": [
+      234.731,
+      -800.057,
+      30.679
+    ],
+    "South Central": [
+      405.323,
+      -1919.546,
+      25.11
+    ],
+    "San Pedro": [
+      -456.721,
+      -2155.051,
+      10.33
+    ],
+    "Maze Bank Arena": [
+      -210.058,
+      -2015.253,
+      27.84
+    ],
+    "Police department": [
+      407.452,
+      -983.938,
+      29.47
+    ]
+  },
+  
+  "layers": [
+    {
+      "name": "downtown",
+      "file": "shapes/downtown/downtown.dae"
+    },
+    {
+      "name": "scentral",
+      "file": "shapes/scentral/scentral.dae"
+    },
+    {
+      "name": "sanpedro",
+      "file": "shapes/sanpedro/sanpedro.dae"
+    },
+    {
+      "name": "dt",
+      "file": "trees/dt/dt_trees.dae",
+      "kind": "foliage",
+      "scale": [
+        1.25,
+        1.25,
+        1.25
+      ],
+      "offset": [
+        0,
+        1600,
+        -403
+      ]
+    },
+    {
+      "name": "sc",
+      "file": "trees/sc/sc_trees.dae",
+      "kind": "foliage",
+      "scale": [
+        1.25,
+        1.25,
+        1.25
+      ],
+      "offset": [
+        0,
+        1600,
+        -403
+      ]
+    },
+    {
+      "name": "sp",
+      "file": "trees/sp/sp_trees.dae",
+      "kind": "foliage",
+      "scale": [
+        1.25,
+        1.25,
+        1.25
+      ],
+      "offset": [
+        0,
+        1600,
+        -403
+      ]
+    },
+    {
+      "name": "island",
+      "file": "shapes/terrain/terrain.dae",
+      "kind": "background",
+      "scale": [
+        -113.4,
+        -113.4,
+        113.4
+      ],
+      "offset": [
+        367.5,
+        -2056,
+        -24.4
+      ]
+    }
+  ]
+}
