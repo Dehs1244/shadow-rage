@@ -1,3 +1,4 @@
+import { GtaVMap } from '../world/maps/gtavmap';
 import { Terrain } from '../world/terrain';
 import {
   Vector3,
@@ -130,6 +131,8 @@ export class Runtime {
     this.browsers = new BrowserManager(this, els.browsers);
     this.controller = new Controller(this, els.scene);
 
+    void this.scene.maps.registerAsync(GtaVMap.loadDefinitionAsync());
+    
     void Terrain.load()
       .then((t) => {
         if (!t) return;

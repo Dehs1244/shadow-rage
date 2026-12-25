@@ -1,4 +1,23 @@
-import { Vec3 } from "@shadow-rage/shared";
+import type { Group } from 'three';
+import type { Vec3 } from '@shadow-rage/shared';
+
+export interface GameMap {
+    readonly group: Group;
+    readonly chunks?: { loaded: number; pending: number; total: number };
+
+    ground(x: number, y: number, z: number): number | undefined;
+    updateAsync?(x: number, y: number): Promise<void>;
+    dispose?(): void;
+}
+
+export interface MapDefinition {
+    readonly id: string;
+    readonly title: string;
+    readonly note?: string;
+    readonly destinations?: Record<string, Vec3>;
+
+    create(): GameMap;
+}
 
 export interface Tile {
     key: string;
