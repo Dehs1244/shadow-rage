@@ -64,8 +64,8 @@ export function createGame(rt: Runtime): any {
   const resolution = () => 
     ({ x: rt.scene.width, y: rt.scene.height });
 
-  const groundZ = (x?: number, y?: number) => 
-    rt.scene.groundZ(x, y);
+  const groundZ = (x?: number, y?: number, z?: number) =>
+    rt.scene.groundZ(x, y, z);
 
   const minimapComponent = { 
     alignX: 'L', 
@@ -176,8 +176,8 @@ export function createGame(rt: Runtime): any {
     },
     getGravityLevel: () => 9.8,
     getHashKey: (s: string) => joaat(s),
-    getGroundZFor3dCoord: (x: number, y: number) => groundZ(x, y),
-    getGroundZFor3dCoord2: (x: number, y: number) => groundZ(x, y),
+    getGroundZFor3dCoord: groundZ,
+    getGroundZFor3dCoord2: groundZ,
     getDistanceBetweenCoords: (
       x1: number,
       y1: number,

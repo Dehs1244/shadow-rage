@@ -1,4 +1,4 @@
-import { stripGta } from './format';
+import { stripGta } from '../utils/strings';
 
 interface TextOpts {
   font?: number;

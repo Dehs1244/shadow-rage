@@ -1,7 +1,8 @@
 // Dehs: [TODO] schema emulator.
 
 import { Vector3, toHash, type Vec3Like } from '@shadow-rage/shared';
-import { createGame, defaultFor, entityNativeKind, makeStub, stubReturn } from './natives';
+import { createGame } from './natives';
+import { defaultFor, ShadowNativeKKind, makeStub, stubReturn } from './emulator';
 import { ClientEntity, ClientGeneric, ClientPlayer, ClientVehicle } from './entities';
 import type { Runtime } from './runtime';
 
@@ -70,7 +71,7 @@ function makeStubPool(rt: Runtime, type: string): Record<string, unknown> {
         if (key === 'then' || key === 'toJSON') return undefined;
         let fn = fns.get(key);
         if (!fn) {
-          const kind = entityNativeKind(type, key);
+          const kind = ShadowNativeKKind.entity(type, key);
           fn = (...a: unknown[]) => {
             rt.devlog.native(`${type}.${key}`, a, false);
             return kind !== undefined ? defaultFor(kind) : stubReturn(type, key, a);
