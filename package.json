@@ -5,12 +5,22 @@
   "description": "Shadow Rage is a RAGE MP emulator for only testing server, client and CEF code without GTA V, just easy and simple test in your browser!",
   "type": "module",
   "scripts": {
+    "gen:natives": "tsx scripts/gen-native-db.ts",
+    "map:build": "tsx scripts/map-build.ts",
+    "map:calibrate": "tsx scripts/map-calibrate.ts",
+    "map:test": "node --test scripts/maps/build.test.mjs",
+    "map:city": "node scripts/city-build.mjs",
+    "map:downtown": "node scripts/city-build.mjs --layer downtown",
     "dev": "tsx packages/host/src/main.ts",
     "typecheck": "tsc -p packages/shared && tsc -p packages/host && tsc -p packages/client && tsc -p scripts"
   },
   "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
     "@ragempcommunity/types-client": "2.1.8",
     "@types/node": "^22.10.1",
+    "ac-dds": "0.1.1",
+    "gl-matrix": "^3.4.4",
+    "libassimp": "0.5.0",
     "sharp": "0.33.5",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"

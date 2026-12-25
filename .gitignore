@@ -5,6 +5,8 @@ dist/
 
 # Local map images
 assets/
+/gta_v/
+/maps/*.local.json
 
 # Use pnpm gen:natives.
 packages/client/src/mp/native-db.json
