@@ -17,7 +17,6 @@ export class ClientEntity {
   _model = 0;
   _alpha = 255;
   destroyed = false;
-  /** RAGE pools hold every entity; only these are streamed in (rendered, `.streamed`). */
   streamedIn = true;
 
   get position(): Vector3 {
